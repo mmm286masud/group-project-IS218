@@ -1,4 +1,4 @@
-# group-project-IS218# Bench & Bolt
+# Bench & Bolt
 
 ## IS218 Group Customer Studio
 

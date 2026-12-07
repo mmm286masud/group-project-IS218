@@ -189,18 +189,71 @@ The application is intended for trusted local staff use. Public deployment would
 
 ## 13. Integrated Build
 
-Implementation: Not started.
+### Implementation status
 
-- First working feature: Pending.
-- Setup and execution instructions: Pending.
-- Automated test evidence: Pending.
-- Customer change request: Not introduced.
-- Real peer feedback issue: Pending.
-- Feedback-driven changes: Pending.
-- Retest: Pending.
-- Individual contributions and reviews: Pending.
-- Simulated customer acceptance: Pending.
+Backend implementation is complete and merged into main. Frontend development is in progress.
 
+### Completed features
+
+- Repair inquiry creation and retrieval.
+- Server-side input validation.
+- Persistent SQLite storage.
+- Controlled status transitions.
+- Rejection of invalid requests and transitions.
+- Repository Pattern implementation.
+- Automated integration and design pattern testing.
+
+### Reproducible setup
+
+See the installation and execution instructions in [README.md](README.md).
+
+### Verified measurements
+
+| Metric | Target | Actual |
+|---|---|---|
+| Backend code coverage | 80%+ | 92% |
+| Implemented automated test pass rate | 100% | 15/15 passed |
+| Black formatting | Pass | Passed |
+| Ruff static analysis | Pass | Passed |
+| Lighthouse accessibility | 90+ | Not measured |
+| Lighthouse performance | 90+ | Not measured |
+| Submission time | Under 60 seconds | Not measured |
+| Responsive layouts | 3/3 | Not measured |
+
+### Evidence
+
+- [Backend pull request](https://github.com/mmm286masud/group-project-IS218/pull/1)
+- [Design pattern experiment pull request](https://github.com/mmm286masud/group-project-IS218/pull/2)
+- [Successful GitHub Actions workflow](https://github.com/mmm286masud/group-project-IS218/actions/runs/47765748573)
+- [Design pattern experiment results](experiments/RESULTS.md)
+
+### Individual contributions
+
+**Masud:**
+
+- Backend implementation.
+- Database and repository implementation.
+- Server-side validation and business rules.
+- Integration testing.
+- Continuous integration.
+- Design pattern experiment.
+- Project documentation.
+
+**Khadija:**
+
+- Frontend development and unit testing assigned.
+- Actual implementation and contribution evidence pending verification.
+
+### Remaining work
+
+- Frontend integration.
+- Complete unit and browser testing.
+- Accessibility and performance measurement.
+- Formal teammate review evidence.
+- Simulated customer change request.
+- Real peer feedback issue.
+- Feedback-driven improvement and retesting.
+- Final simulated customer acceptance.
 ## 14. AI assistance
 
 ChatGPT assisted with scope comparison, user stories, architecture, technology selection, testing strategy, and documentation planning.
