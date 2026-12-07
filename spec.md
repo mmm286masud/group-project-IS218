@@ -252,7 +252,8 @@ See the installation and execution instructions in [README.md](README.md).
 - Complete unit and browser testing.
 - Accessibility and performance measurement.
 - Formal teammate review evidence.
-- Simulated customer change request.
+- Potential customer change evaluated; Masud proposes deferral.
+  Team and simulated customer agreement remain pending.
 - Real peer feedback issue.
 - Feedback-driven improvement and retesting.
 - Final simulated customer acceptance.

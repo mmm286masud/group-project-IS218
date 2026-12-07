@@ -41,6 +41,33 @@ This is fictional customer practice, not a real client interview.
 - Simulated customer agreement: Pending.
 - Protected finishing week: Not yet confirmed.
 
+### Proposed change request evaluation
+
+**Potential change:** Allow coordinators to mark pending repair inquiries as Needs follow-up.
+
+**Estimated implementation impact:**
+
+| Component | Required changes |
+|---|---|
+| Database | Add a persistent boolean field |
+| Backend | Implement flag update operations and validation |
+| Business rules | Allow flag changes only while Pending review |
+| Frontend | Add flag controls and display indicators |
+| Testing | Verify persistence, permissions, status restrictions, and consistency |
+| Estimated effort | 3–5 development hours, not measured |
+
+**Masud's proposed decision:** Defer.
+
+**Reason:** Prioritize the original repair inquiry workflow, frontend integration, testing, and submission requirements. The additional feature would increase implementation complexity and testing requirements.
+
+**Team agreement:** Pending Khadija's confirmation.
+
+**Simulated customer agreement:** Pending.
+
+**Formal change introduction:** Pending confirmation of the first working slice and protected finishing week.
+
+The original project scope remains unchanged.
+
 ## Final acceptance: Pending
 
 - Chosen revision and reproducible setup: Pending.
