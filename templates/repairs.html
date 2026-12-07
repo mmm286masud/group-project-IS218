@@ -19,9 +19,12 @@
     </div>
   </header>
   <main id="main" tabindex="-1" data-page="{{ page }}"{% if repair_id is defined %} data-repair-id="{{ repair_id }}"{% endif %}>
-    <h1>{{ title }}</h1>
+    <h1>{{ "Repair desk" if page == "intake" else title }}</h1>
     <p id="feedback" role="alert" hidden></p>
     {% if page == 'intake' %}
+    <div class="desk">
+    <section class="panel" aria-labelledby="intake-title">
+    <h2 id="intake-title">Repair intake</h2>
     <p>Log an inquiry for the shop queue. Use fictional rider information only.</p>
     <form id="intake">
       <label for="rider_label">Fictional rider label</label>
@@ -39,6 +42,13 @@
       <input id="preferred_day" name="preferred_day" aria-describedby="day-hint">
       <button disabled>Save repair inquiry</button>
     </form>
+    </section>
+    <section class="panel" aria-labelledby="queue-title">
+      <h2 id="queue-title">Repair queue</h2>
+      <p id="progress" role="status">Loading repairs…</p>
+      <ul id="queue" class="queue" aria-label="Repair queue"></ul>
+    </section>
+    </div>
     {% elif page == 'queue' %}
     <p>Open a repair to view its details or update its status.</p>
     <p id="progress" role="status">Loading repairs…</p>
