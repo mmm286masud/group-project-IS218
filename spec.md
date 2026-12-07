@@ -189,73 +189,41 @@ The application is intended for trusted local staff use. Public deployment would
 
 ## 13. Integrated Build
 
-### Implementation status
+**Changed:** The blue repair desk connects intake, the coordinator queue, and the receipt to the Flask service and SQLite repository. The backend is merged into main. The frontend and browser checks are in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
 
-Backend implementation is merged into main. The intake, queue, and receipt frontend is open for teammate review in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
+**Checked:** The Chromium test passed. It saved Rider 031, found it in the coordinator queue, rejected a direct jump to Completed with HTTP 400 and preserved Pending review, then saved Accepted and Completed. The completed receipt and queue agreed, and the same ID, repair description, and final status survived a Flask restart.
 
-### Completed features
+**Next:** Record an independent classmate's observations in [issue #7](https://github.com/mmm286masud/group-project-IS218/issues/7) and complete Masud's requested frontend review. Both are pending.
 
-- Repair inquiry creation and retrieval.
-- Server-side input validation.
-- Persistent SQLite storage.
-- Controlled status transitions.
-- Rejection of invalid requests and transitions.
-- Repository Pattern implementation.
-- Automated integration and design pattern testing.
+### Run the app
 
-### Reproducible setup
+From the [team repository](https://github.com/mmm286masud/group-project-IS218), use the [First Working Slice setup](#first-working-slice) to run `feature/frontend` locally, then open [Bench & Bolt](http://127.0.0.1:5000/). Use fictional data only.
 
-See the installation and execution instructions in [README.md](README.md).
+### Request walkthrough
 
-### Verified measurements
+1. Submit **Rider 031**, a **Road** bike, and **Replace a flat tire**. Flask assigns a repair ID and stores the inquiry in SQLite as **Pending review**. Confirm the ID on the receipt and find the same repair in the queue.
+2. The browser test sends a request to complete the repair directly from **Pending review**. The API should return HTTP 400. Reopen the receipt and confirm the status stays **Pending review**.
+3. On the receipt, save **Accepted** and then **Completed**. The receipt says **This repair is complete**, the status controls disappear, and the queue also shows **Completed**. The completed receipt is the coordinator's handoff.
+4. Stop and restart Flask against the same SQLite file. Open the queue, find the same ID, and reopen the receipt to confirm that the repair description and **Completed** status persist.
 
-| Metric | Target | Actual |
+### Simulated customer change
+
+**Simulated customer, Maya Chen:** The scenario proposes a **Needs follow-up** flag so staff can identify pending inquiries that need another question. The proposed change adds a stored flag that staff could update while an inquiry is **Pending review**.
+
+**Team decision:** Masud and Khadija agreed to defer the proposed flag. It would require a database field, backend rules, frontend controls, and tests. The team prioritized checking the existing intake-to-completion path. The scenario prompt is fictional customer input. Formal simulated customer agreement on the deferral is pending. See the [customer notes](customer-kit/CUSTOMER-NOTES.md).
+
+### Contributions and review
+
+| Teammate | Built or checked | Review status |
 |---|---|---|
-| Backend code coverage | 80%+ | 93% |
-| Implemented automated test pass rate | 100% | 21/21 passed |
-| Black formatting | Pass | Passed |
-| Ruff static analysis | Pass | Passed |
-| Lighthouse accessibility | 90+ | Not measured |
-| Lighthouse performance | 90+ | Not measured |
-| Submission time | Under 60 seconds | Not measured |
-| Responsive layouts | 3/3 | Not measured |
+| Masud | Flask API, status rules, SQLite storage, backend integration tests, and repository experiment | Backend CI passed. Khadija is the assigned teammate reviewer. |
+| Khadija | Blue intake, queue, receipt, and browser tests for the integrated workflow | Both browser tests passed in CI. Masud's review was requested in PR #4. |
+| Independent classmate | Use the integrated peer task to try the workflow and report what was clear or confusing | Observations pending in issue #7. |
 
-### Evidence
+The Repository Pattern keeps the status and validation rules in the service while SQLite handles saving and retrieving data. The [pattern experiment](experiments/RESULTS.md) compared it with direct SQL in Flask routes. Backend CI previously measured 93% coverage. Lighthouse accessibility and performance are pending.
 
-- [Backend pull request](https://github.com/mmm286masud/group-project-IS218/pull/1)
-- [Design pattern experiment pull request](https://github.com/mmm286masud/group-project-IS218/pull/2)
-- [Successful GitHub Actions workflow](https://github.com/mmm286masud/group-project-IS218/actions/runs/47765748573)
-- [Design pattern experiment results](experiments/RESULTS.md)
-- [Additional backend tests pull request](https://github.com/mmm286masud/group-project-IS218/pull/3)
-- [Latest successful CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288)
+[Frontend PR](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Integrated browser test](https://github.com/mmm286masud/group-project-IS218/blob/15c3c193be0e45fd9f57b584b816a4f1262fe1f9/tests/test_first_slice_browser.py) · [GitHub Actions run](https://github.com/mmm286masud/group-project-IS218/actions/runs/47906781005) · [Peer observations](https://github.com/mmm286masud/group-project-IS218/issues/7) · [Backend CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288)
 
-### Individual contributions
-
-**Masud:**
-
-- Backend implementation.
-- Database and repository implementation.
-- Server-side validation and business rules.
-- Integration testing.
-- Continuous integration.
-- Design pattern experiment.
-- Project documentation.
-
-**Khadija:**
-
-- Frontend development and unit testing assigned.
-- Frontend design, API integration, and JavaScript unit testing in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
-
-### Remaining work
-
-- Teammate review of frontend integration.
-- Complete browser testing.
-- Accessibility and performance measurement.
-- Formal teammate review evidence.
-- The team agrees to defer the proposed follow-up flag. Formal simulated customer agreement remains pending.
-- Real peer observations in [issue #5](https://github.com/mmm286masud/group-project-IS218/issues/5).
-- Feedback-driven improvement and retesting.
-- Final simulated customer acceptance.
 ## 14. AI assistance
 
 ChatGPT assisted with scope comparison, user stories, architecture, technology selection, testing strategy, and documentation planning.
