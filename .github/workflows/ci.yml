@@ -48,3 +48,9 @@ jobs:
 
       - name: Run frontend unit tests
         run: node --test tests/test_frontend.mjs
+
+      - name: Install Chromium for browser tests
+        run: python -m playwright install --with-deps chromium
+
+      - name: Verify first working slice in Chromium
+        run: python -m pytest tests/test_first_slice_browser.py -v
