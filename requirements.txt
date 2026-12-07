@@ -1,0 +1,6 @@
+Flask
+pytest
+black
+ruff
+pytest-cov
+pytest-playwright
