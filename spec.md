@@ -292,3 +292,37 @@ Browser pages call Flask routes in app.py. The model represents a repair. The se
 - **Next:** Collect real peer feedback and a retry, then finish frontend and browser checks.
 
 [Repository and local app setup](https://github.com/mmm286masud/group-project-IS218#running-the-application) · [Frontend work and review steps](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Real classmate task](https://github.com/mmm286masud/group-project-IS218/issues/5)
+
+## First Working Slice
+
+**Changed:** The blue Bench & Bolt repair desk lets a coordinator save a fictional repair, open its receipt, and find it in the queue. The frontend is on `feature/frontend` for teammate review.
+
+**Checked:** The backend CI covers creation, retrieval, invalid entries, and SQLite persistence across restart. All three frontend JavaScript unit tests passed locally. The Chromium test passed in GitHub Actions. At 375 px, it submitted Rider 014 with Enter, found the generated ID in the queue, rejected a whitespace-only description without adding a row, and retrieved the same ID, description, preferred day and Pending review status after restarting Flask against the same SQLite file.
+
+**Next:** Record the classmate's observations in issue #6, complete Masud's frontend review, and address any findings before merging.
+
+### Run the app and try the slice
+
+Clone or update the [team repository](https://github.com/mmm286masud/group-project-IS218), then run the frontend branch locally:
+
+```bash
+git fetch origin
+git switch feature/frontend
+python -m pip install -r requirements.txt
+python -m flask --app app run
+```
+
+Open [the local app](http://127.0.0.1:5000/). Save **Rider 014**, a **City** bike with **Brake adjustment** and optional preferred day **Friday**. Check for the generated ID and **Pending review** on the receipt and in the queue. Try a second repair with a blank description and confirm the queue has no extra entry. Stop Flask with Ctrl+C, run the same Flask command again, and verify the first ID and details are still there. Use fictional data only.
+
+### Contributions and review
+
+| Teammate | Built | Verification |
+|---|---|---|
+| Masud | Flask API, service rules, SQLite repository, backend tests and CI | Published backend CI passed. Khadija is the assigned teammate reviewer. |
+| Khadija | Blue repair desk, intake, queue, receipt, frontend validation, and first-slice browser test | Three frontend unit tests and the Chromium first-slice test passed. Masud's formal review was requested on PR #4 and is pending. |
+
+**Simulated customer input (Maya Chen):** Staff need one queue for repair inquiries. A preferred day is a request. Real classmate testing is tracked separately in issue #6.
+
+**Pattern tried:** Masud's experiment compared SQL directly in Flask routes with a Repository Pattern. Both passed the shared workflow tests. The repository interface kept repair rules in the service and allowed testing with a fake store. The team kept that separation for the working slice.
+
+[Frontend and review](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Browser test](https://github.com/mmm286masud/group-project-IS218/blob/3d45f000efafba85692a1e8d6731c74bcc36f90c/tests/test_first_slice_browser.py) · [Passing Chromium run](https://github.com/mmm286masud/group-project-IS218/actions/runs/47904953321) · [Backend CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288) · [Classmate task](https://github.com/mmm286masud/group-project-IS218/issues/6) · [Pattern experiment](experiments/RESULTS.md)
