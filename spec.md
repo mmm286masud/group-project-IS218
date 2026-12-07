@@ -14,7 +14,7 @@ Bench & Bolt is a fictional bicycle repair shop owned by Maya Chen. The applicat
 - Option A: Staff intake and repair queue.
 - Option B: Rider-facing intake and coordinator management.
 
-Masud selected Option A. It provides a smaller application with one operating role and fewer security and implementation complexities. Khadija's agreement remains pending.
+Masud and Khadija agreed to Option A for its smaller implementation scope and single operating role.
 
 Online booking, payments, external messaging, inventory management, and real customer information are outside the scope.
 
@@ -161,7 +161,7 @@ Test repair submission, form validation, completing an accepted repair, and prev
 
 Additional scenario checks will cover unsupported bicycle types, input lengths, terminal statuses, and consistency between queue and receipt.
 
-All results are currently pending.
+Backend integration results are linked in Integrated Build. The three JavaScript unit tests passed locally. Browser checks are pending.
 
 ## 11. Continuous integration
 
@@ -169,7 +169,7 @@ GitHub Actions will execute Black formatting checks, Ruff static analysis, Pytes
 
 Team members will use feature branches, pull requests, and cross-reviews.
 
-CI results: Not yet available.
+Backend CI evidence is linked in Integrated Build. The frontend PR adds Flask page checks and JavaScript unit tests to CI.
 
 ## 12. Accessibility, privacy, and measurement
 
@@ -191,7 +191,7 @@ The application is intended for trusted local staff use. Public deployment would
 
 ### Implementation status
 
-Backend implementation is complete and merged into main. Frontend development is in progress.
+Backend implementation is merged into main. The intake, queue, and receipt frontend is open for teammate review in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
 
 ### Completed features
 
@@ -244,17 +244,16 @@ See the installation and execution instructions in [README.md](README.md).
 **Khadija:**
 
 - Frontend development and unit testing assigned.
-- Actual implementation and contribution evidence pending verification.
+- Frontend design, API integration, and JavaScript unit testing in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
 
 ### Remaining work
 
-- Frontend integration.
-- Complete unit and browser testing.
+- Teammate review of frontend integration.
+- Complete browser testing.
 - Accessibility and performance measurement.
 - Formal teammate review evidence.
-- Potential customer change evaluated; Masud proposes deferral.
-  Team and simulated customer agreement remain pending.
-- Real peer feedback issue.
+- The team agrees to defer the proposed follow-up flag. Formal simulated customer agreement remains pending.
+- Real peer observations in [issue #5](https://github.com/mmm286masud/group-project-IS218/issues/5).
 - Feedback-driven improvement and retesting.
 - Final simulated customer acceptance.
 ## 14. AI assistance
@@ -286,10 +285,10 @@ Browser pages call Flask routes in app.py. The model represents a repair. The se
 - Browser: Submit a fictional city-bike request, open its receipt, find it in the queue, and progress Pending review → Accepted → Completed. Reject blank input and verify the queue count. Test at 375 pixels and with Tab, Shift+Tab and Enter. Check visible focus and errors. Measure with Lighthouse and target accessibility 90 or higher. Browser results are pending.
 - Code quality: Run Black and Ruff using the README commands before pushing. CI repeats both. Reproduce any failure locally, correct it and rerun the failed check.
 
-**Real peer task:** Open the data and status rules. Explain whether a pending repair can go straight to Completed and whether a preferred day confirms an appointment. Record confusing wording in a GitHub issue. Reply with Act, Investigate, Defer, or Decline and why. Link accepted changes and checks, then ask them to retry before closing. Feedback and retry are pending.
+**Real peer task:** Open the data and status rules. Explain whether a pending repair can go straight to Completed and whether a preferred day confirms an appointment. Record confusing wording in [peer review issue #5](https://github.com/mmm286masud/group-project-IS218/issues/5). Reply with Act, Investigate, Defer, or Decline and why. Link accepted changes and checks, then ask them to retry before closing. Feedback and retry are pending.
 
 - **Changed:** Confirmed staff-only scope, build order, responsibilities and verification plans.
 - **Checked:** Reviewed the customer brief and existing [backend PR](https://github.com/mmm286masud/group-project-IS218/pull/1) and [CI evidence](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288).
 - **Next:** Collect real peer feedback and a retry, then finish frontend and browser checks.
 
-[Repository and local app setup](https://github.com/mmm286masud/group-project-IS218#running-the-application)
+[Repository and local app setup](https://github.com/mmm286masud/group-project-IS218#running-the-application) · [Frontend work and review steps](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Real classmate task](https://github.com/mmm286masud/group-project-IS218/issues/5)
