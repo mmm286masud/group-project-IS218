@@ -6,7 +6,7 @@ This is fictional customer practice, not a real client interview.
 - Shared repository: https://github.com/mmm286masud/group-project-IS218
 - Selected scenario: Bench & Bolt.
 - Simulated customer: Maya Chen.
-- Current stage: Discovery and planning.
+- Current stage: Backend implemented and verified; frontend development in progress.
 - Authoritative specification: [spec.md](../spec.md)
 - Protected finishing week starts: Pending confirmation.
 
@@ -28,14 +28,19 @@ This is fictional customer practice, not a real client interview.
 - Simulated customer scope agreement: Pending.
 - Open questions: Team agreement and protected finishing week.
 - Development and QA responsibilities: See [spec.md](../spec.md).
-
 ## Change request: Not introduced
 
-- First working slice: Not implemented.
-- Actual check evidence: Pending.
+- Backend working slice: Implemented and merged into main.
+- Integrated frontend working slice: Pending.
+- Repair creation, retrieval, validation, status transitions, and persistence: Verified through automated integration tests.
+- Integration tests: 11/11 passed.
+- Design pattern experiment: 4/4 passed.
+- Backend code coverage: 92%.
+- Actual check evidence: https://github.com/mmm286masud/group-project-IS218/actions/runs/47765980148
 - Change request and impact estimate: Pending.
 - Implement or defer decision: Pending.
-- Customer agreement: Pending.
+- Simulated customer agreement: Pending.
+- Protected finishing week: Not yet confirmed.
 
 ## Final acceptance: Pending
 
