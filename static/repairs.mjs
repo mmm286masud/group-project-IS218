@@ -82,8 +82,13 @@ async function loadQueue() {
     link.href = "/repairs/" + repair.id;
     link.textContent = `#${repair.id} · ${repair.rider_label}`;
     const summary = document.createElement("p");
-    summary.textContent = `${repair.bicycle_type} bike · ${repair.status}`;
-    row.append(link, summary);
+    summary.textContent = `${repair.bicycle_type} bike · ${repair.repair_description}`;
+    const info = document.createElement("div");
+    info.append(link, summary);
+    const status = document.createElement("span");
+    status.className = "repair-status";
+    status.textContent = repair.status;
+    row.append(info, status);
     list.append(row);
   }
   progress.textContent = repairs.length ? "" : "No repair inquiries yet.";
@@ -159,7 +164,7 @@ async function connectReceipt(id) {
 if (typeof document !== "undefined") {
   const page = document.querySelector("main").dataset;
   if (page.page === "intake") connectIntake();
-  const loading = page.page === "queue" ? loadQueue() :
+  const loading = ["queue", "intake"].includes(page.page) ? loadQueue() :
     page.page === "receipt" ? connectReceipt(page.repairId) : null;
   loading?.catch((error) => {
     document.querySelector("#progress").textContent = "";
