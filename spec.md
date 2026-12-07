@@ -294,3 +294,66 @@ Open [the local app](http://127.0.0.1:5000/). Save **Rider 014**, a **City** bik
 **Pattern tried:** Masud's experiment compared SQL directly in Flask routes with a Repository Pattern. Both passed the shared workflow tests. The repository interface kept repair rules in the service and allowed testing with a fake store. The team kept that separation for the working slice.
 
 [Frontend and review](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Browser test](https://github.com/mmm286masud/group-project-IS218/blob/3d45f000efafba85692a1e8d6731c74bcc36f90c/tests/test_first_slice_browser.py) · [Passing Chromium run](https://github.com/mmm286masud/group-project-IS218/actions/runs/47904953321) · [Backend CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288) · [Classmate task](https://github.com/mmm286masud/group-project-IS218/issues/6) · [Pattern experiment](experiments/RESULTS.md)
+
+## Improve and Hand Off
+
+**Changed:** The blue repair desk connects intake, queue and receipt. The handoff below pins the tested revision and gives the next coordinator one repeatable task. The frontend is available on [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4) for teammate review.
+
+**Checked:** [GitHub Actions passed](https://github.com/mmm286masud/group-project-IS218/actions/runs/47906781005) on the pinned revision. It ran the backend integration and design-pattern tests, Flask page and asset checks, frontend unit tests, and two Chromium workflows. Black and Ruff also passed.
+
+**Next:** Get an independent classmate's observations, link an improvement based on those observations, and ask the same classmate to repeat the task. Masud's frontend review is requested on PR #4. Human feedback and retry are pending.
+
+### Run the tested app locally
+
+You need Git and Python 3.12. In a new folder, run:
+
+```bash
+git clone --branch feature/frontend https://github.com/mmm286masud/group-project-IS218.git
+cd group-project-IS218
+git checkout --detach 15c3c193be0e45fd9f57b584b816a4f1262fe1f9
+python -m venv .venv
+```
+
+On Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m flask --app app run
+```
+
+On macOS or Linux:
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m flask --app app run
+```
+
+Open the [local repair desk](http://127.0.0.1:5000/). Keep it on localhost and use fictional rider labels. The local SQLite file is under `instance/`. Keep that file in place when restarting.
+
+### One task for the next coordinator
+
+1. Save **Rider 041**, a **City** bike with **Adjust front brake** and an optional preferred day of **Friday**. Record the generated ID on the receipt. Find the same ID and **Pending review** in the queue.
+2. Open that repair. Check that the control offers **Accepted** and **Declined** from **Pending review**. Save **Accepted**, then **Completed**. Confirm that the receipt says **This repair is complete** and that the queue shows the same status.
+3. Stop Flask with Ctrl+C and rerun the same command. Reopen the queue and receipt to verify the same ID, description, and Completed status. Comment with any confusing step in [peer issue #7](https://github.com/mmm286masud/group-project-IS218/issues/7). The issue uses a different fictional rider as an equivalent fixture.
+
+### Simulated customer story check
+
+This is a walkthrough against the written [Maya Chen scenario](customer-kit/scenarios/repair-shop.md). The results below come from automated tests. Formal simulated customer acceptance is pending.
+
+| Agreed story | Evidence on the tested revision |
+|---|---|
+| Intake and validation | Chromium saved a city-bike request and showed its generated ID and Pending review status. A whitespace-only description showed an error and left the queue count unchanged. Backend tests covered unsupported types and length boundaries. |
+| Queue and persistence | Chromium found the saved ID in the queue and reopened its details after restarting Flask against the same SQLite file. |
+| Status decisions | Chromium rejected a direct Pending review → Completed request with HTTP 400, then saved Accepted and Completed. Backend tests separately covered Declined and terminal statuses. |
+| Handoff | The completed road-bike request showed the same Completed status in the queue and receipt after restart. The receipt displayed the completion message and hid the status controls. |
+| Requested follow-up flag | The team deferred Needs follow-up to focus on the agreed workflow. The change would require persistent data, status rules and new UI checks. See [customer notes](customer-kit/CUSTOMER-NOTES.md). |
+
+### Real peer review and teammate checks
+
+| Person | Contribution or check |
+|---|---|
+| Masud | Built the Flask API, SQLite repository, business rules, backend tests, CI, and the Repository Pattern experiment. Backend CI verified creation, rejection, status rules, and persistence. Khadija is assigned to review the backend. |
+| Khadija | Built the blue intake, queue, and receipt and added frontend validation and Chromium tests. Passing CI verified the workflows. Masud's requested teammate review is pending. |
+| Independent classmate | [Issue #7](https://github.com/mmm286masud/group-project-IS218/issues/7) contains the handoff task. Observations, a feedback-driven fix, and the classmate's repeat result are pending. |
+
+[Team repository](https://github.com/mmm286masud/group-project-IS218) · [Tested revision](https://github.com/mmm286masud/group-project-IS218/tree/15c3c193be0e45fd9f57b584b816a4f1262fe1f9) · [Frontend PR](https://github.com/mmm286masud/group-project-IS218/pull/4) · [Browser tests](https://github.com/mmm286masud/group-project-IS218/blob/15c3c193be0e45fd9f57b584b816a4f1262fe1f9/tests/test_first_slice_browser.py) · [Passing CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47906781005) · [Real peer issue](https://github.com/mmm286masud/group-project-IS218/issues/7)
