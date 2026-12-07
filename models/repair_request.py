@@ -1,5 +1,5 @@
-from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 
 
 @dataclass
@@ -14,7 +14,7 @@ class RepairRequest:
     updated_at: str = ""
 
     def __post_init__(self):
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         if not self.created_at:
             self.created_at = now

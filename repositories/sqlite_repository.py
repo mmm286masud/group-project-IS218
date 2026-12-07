@@ -1,7 +1,7 @@
 import sqlite3
 from contextlib import closing
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from models.repair_request import RepairRequest
@@ -81,7 +81,7 @@ class SQLiteRepository(RepairRepository):
             return RepairRequest(**dict(row)) if row else None
 
     def update_status(self, repair_id, expected_status, new_status):
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
 
         with closing(self._connect()) as conn, conn:
             cursor = conn.execute(

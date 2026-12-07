@@ -1,5 +1,6 @@
 from models.repair_request import RepairRequest
 from repositories.repair_repository import RepairRepository
+from typing import ClassVar
 
 
 class RepairNotFoundError(Exception):
@@ -14,7 +15,7 @@ class RepairService:
 
     VALID_BIKE_TYPES = ("city", "road", "other")
 
-    ALLOWED_TRANSITIONS = {
+    ALLOWED_TRANSITIONS: ClassVar[dict[str, tuple[str, ...]]] = {
         "Pending review": ("Accepted", "Declined"),
         "Accepted": ("Completed",),
         "Completed": (),
@@ -38,7 +39,7 @@ class RepairService:
             raise ValueError("Bike type must be city, road, or other.")
 
         if not isinstance(repair_description, str):
-            raise ValueError("Repair description must be text.")
+            raise ValueError("Repair description must be text.")  # noqa: TRY004
 
         if not repair_description.strip():
             raise ValueError("Repair description is required.")
@@ -47,7 +48,7 @@ class RepairService:
             raise ValueError("Repair description cannot exceed 240 characters.")
 
         if not isinstance(preferred_day, str):
-            raise ValueError("Preferred day must be text.")
+            raise ValueError("Preferred day must be text.")  # noqa: TRY004
 
         if len(preferred_day) > 40:
             raise ValueError("Preferred day cannot exceed 40 characters.")
