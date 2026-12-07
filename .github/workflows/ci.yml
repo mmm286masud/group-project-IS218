@@ -37,3 +37,14 @@ jobs:
       - name: Run design pattern experiment
         run: |
           python -m pytest tests/test_pattern_experiment.py tests/test_repository_isolation.py -v
+
+      - name: Check Flask page routes
+        run: python -m pytest tests/test_frontend_pages.py -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend unit tests
+        run: node --test tests/test_frontend.mjs
