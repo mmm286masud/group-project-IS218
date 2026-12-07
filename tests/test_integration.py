@@ -130,3 +130,84 @@ def test_restart_persistence(tmp_path):
     assert saved.status_code == 200
     assert saved.get_json() == response.get_json()
     assert saved.get_json()["status"] == "Accepted"
+
+
+def test_decline_repair(client):
+    repair = create_repair(client)
+
+    response = client.patch(
+        f"/api/repairs/{repair['id']}/status",
+        json={"status": "Declined"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "Declined"
+
+
+@pytest.mark.parametrize(
+    "transitions",
+    [
+        ["Declined"],
+        ["Accepted", "Completed"],
+    ],
+)
+def test_terminal_status(client, transitions):
+    repair = create_repair(client)
+    repair_id = repair["id"]
+
+    for status in transitions:
+        response = client.patch(
+            f"/api/repairs/{repair_id}/status",
+            json={"status": status},
+        )
+        assert response.status_code == 200
+
+    before = response.get_json()
+
+    response = client.patch(
+        f"/api/repairs/{repair_id}/status",
+        json={"status": "Pending review"},
+    )
+
+    assert response.status_code == 400
+
+    after = client.get(f"/api/repairs/{repair_id}")
+
+    assert after.get_json() == before
+
+
+def test_creation_order(client):
+    first = create_repair(client)
+    second = create_repair(client)
+    third = create_repair(client)
+
+    response = client.get("/api/repairs")
+
+    assert response.get_json() == [first, second, third]
+
+
+def test_maximum_input_lengths(client):
+    data = {
+        **VALID_REPAIR,
+        "repair_description": "x" * 240,
+        "preferred_day": "x" * 40,
+    }
+
+    response = client.post("/api/repairs", json=data)
+
+    assert response.status_code == 201
+    assert response.get_json()["repair_description"] == data["repair_description"]
+    assert response.get_json()["preferred_day"] == data["preferred_day"]
+
+
+def test_nonexistent_repair(client):
+    response = client.get("/api/repairs/999")
+
+    assert response.status_code == 404
+
+    response = client.patch(
+        "/api/repairs/999/status",
+        json={"status": "Accepted"},
+    )
+
+    assert response.status_code == 404
