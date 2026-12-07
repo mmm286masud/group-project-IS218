@@ -1,6 +1,7 @@
+from typing import ClassVar
+
 from models.repair_request import RepairRequest
 from repositories.repair_repository import RepairRepository
-from typing import ClassVar
 
 
 class RepairNotFoundError(Exception):
