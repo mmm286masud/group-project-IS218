@@ -101,15 +101,50 @@ SOLID principles will be applied through focused responsibilities, interchangeab
 | PATCH | /api/repairs/{id}/status | Update status |
 
 The receipt/detail interface will display the same persisted state as the queue.
-
 ## 9. Design pattern experiment
 
-Compare direct SQLite access in Flask routes with the Repository Pattern.
+### Problem and hypothesis
 
-The hypothesis is that repositories improve separation of responsibilities and isolated testing, at the cost of additional abstraction.
+Direct SQLite access inside Flask routes couples business logic with database operations. The Repository Pattern was proposed to improve separation of responsibilities and allow isolated testing.
 
-Actual implementation, test results, AI suggestion evaluation, and final conclusions: Pending.
+### Implementation
 
+Two approaches were implemented and compared:
+
+- Direct SQL inside Flask routes.
+- Repository Pattern with a separate service layer and repository abstraction.
+
+### Verified results
+
+| Check | Actual result |
+|---|---|
+| Direct SQL functional comparison | Passed |
+| Repository Pattern functional comparison | Passed |
+| Repository isolation without SQLite | Passed |
+| Direct SQL database dependency check | Passed |
+| Integration tests | 11/11 passed |
+| Experiment tests | 4/4 passed |
+| Backend code coverage | 92% |
+| Black formatting | Passed |
+| Ruff static analysis | Passed |
+
+### Decision
+
+Retain the Repository Pattern because the experiment demonstrated that business logic can be tested independently of SQLite.
+
+Both approaches passed the shared functional workflow. The Repository Pattern requires additional abstraction, but improves isolation and separation of responsibilities.
+
+Performance and scalability were not measured.
+
+### Evidence
+
+- [Experiment results](experiments/RESULTS.md)
+- [Functional comparison tests](tests/test_pattern_experiment.py)
+- [Repository isolation tests](tests/test_repository_isolation.py)
+- [Experiment pull request](https://github.com/mmm286masud/group-project-IS218/pull/2)
+- [Successful main branch CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47764996625)
+
+Implementation, automated verification, documentation, and merge are complete. Formal teammate review evidence remains pending.
 ## 10. Testing strategy
 
 ### Unit tests
