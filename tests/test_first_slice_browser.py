@@ -64,3 +64,52 @@ def test_save_invalid_and_restart(page, tmp_path):
         expect(page.get_by_text("Brake adjustment", exact=True)).to_be_visible()
         expect(page.get_by_text("Friday", exact=True)).to_be_visible()
         expect(page.get_by_text("Pending review", exact=True)).to_be_visible()
+
+
+def test_integrated_repair_handoff(page, tmp_path):
+    database = tmp_path / "integrated.db"
+
+    with running_app(database) as url:
+        page.goto(url)
+        page.get_by_label("Fictional rider label").fill("Rider 031")
+        page.get_by_label("Bicycle type").select_option("road")
+        page.get_by_label("Repair description").fill("Replace a flat tire")
+        page.get_by_role("button", name="Save repair inquiry").click()
+        expect(page.get_by_role("heading", name="Repair receipt")).to_be_visible()
+
+        page.get_by_role("link", name="Back to repair queue").click()
+        repair = page.get_by_role("link", name="Rider 031")
+        row = page.get_by_role("listitem").filter(has=repair)
+        expect(row).to_contain_text("Pending review")
+        repair.click()
+        repair_id = page.url.rsplit("/", 1)[-1]
+
+        rejected = page.request.patch(
+            f"{url}/api/repairs/{repair_id}/status", data={"status": "Completed"}
+        )
+        assert rejected.status == 400
+        page.reload()
+        expect(page.get_by_text("Pending review", exact=True)).to_be_visible()
+
+        status = page.get_by_label("Change status")
+        save_status = page.get_by_role("button", name="Save status")
+        status.select_option("Accepted")
+        save_status.click()
+        expect(page.get_by_role("status")).to_contain_text("Status saved: Accepted")
+
+        status.select_option("Completed")
+        save_status.click()
+        expect(page.get_by_role("status")).to_contain_text("Status saved: Completed")
+        expect(page.get_by_text("This repair is complete.")).to_be_visible()
+        expect(status).to_be_hidden()
+
+        page.get_by_role("link", name="Back to repair queue").click()
+        expect(row).to_contain_text("Completed")
+
+    with running_app(database) as url:
+        page.goto(f"{url}/queue")
+        expect(row).to_contain_text("Completed")
+        expect(repair).to_have_attribute("href", f"/repairs/{repair_id}")
+        repair.click()
+        expect(page.get_by_text("Replace a flat tire", exact=True)).to_be_visible()
+        expect(page.get_by_text("This repair is complete.")).to_be_visible()
