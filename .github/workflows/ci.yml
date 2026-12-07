@@ -24,12 +24,16 @@ jobs:
 
       - name: Check formatting
         run: |
-          python -m black --check app.py models repositories services tests
+          python -m black --check app.py models repositories services tests experiments
 
       - name: Run static analysis
         run: |
-          python -m ruff check app.py models repositories services tests
+          python -m ruff check app.py models repositories services tests experiments
 
       - name: Run integration tests and measure coverage
         run: |
           python -m pytest tests/test_integration.py -v --cov=app --cov=models --cov=repositories --cov=services --cov-report=term-missing
+
+      - name: Run design pattern experiment
+        run: |
+          python -m pytest tests/test_pattern_experiment.py tests/test_repository_isolation.py -v
