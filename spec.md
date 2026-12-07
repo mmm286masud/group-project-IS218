@@ -187,7 +187,7 @@ The application is intended for trusted local staff use. Public deployment would
 | Automated test pass rate | 100% | Not measured |
 | Code coverage | 80%+ | Not measured |
 
-## 13. Integrated Build
+## Integrated Build
 
 **Changed:** The blue repair desk connects intake, the coordinator queue, and the receipt to the Flask service and SQLite repository. The backend is merged into main. The frontend and browser checks are in [PR #4](https://github.com/mmm286masud/group-project-IS218/pull/4).
 
