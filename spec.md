@@ -262,3 +262,34 @@ See the installation and execution instructions in [README.md](README.md).
 ChatGPT assisted with scope comparison, user stories, architecture, technology selection, testing strategy, and documentation planning.
 
 All generated implementation must be reviewed, understood, and tested by the team.
+
+## Nov. 12 planning checkpoint
+
+Khadija and Masud agreed to Option A and the stories, fields, status rules and responsibilities above. Staff intake has one coordinator role. Rider intake adds a public form and requires server-side staff permissions. The team agrees to defer the follow-up flag, pending the simulated customer process.
+
+**Simulated customer, Maya Chen:** Staff need one place to log and review repairs. A preferred day is a request. Acceptance means the shop agrees to take the job.
+
+| Order | Expected result | Owner → reviewer | Depends on |
+|---|---|---|---|
+| 1 | Valid intake returns an ID and Pending review | Khadija (form), Masud (API) → each other | Agreed fields and local setup |
+| 2 | Invalid input shows an error and saves nothing | Khadija (browser), Masud (server) → each other | Intake |
+| 3 | Queue lists records in order and matches the receipt | Khadija → Masud | Intake and retrieval |
+| 4 | Valid transitions save and invalid transitions preserve status | Masud (rules), Khadija (UI) → each other | Queue and receipt |
+| 5 | ID, values and status survive restart | Masud (integration), Khadija (browser) → each other | Prior stories |
+
+First slice: save and retrieve one fictional city-bike request. Use peer feedback to choose the next improvement. Booking, payments, inventory, messaging and real rider data are out of scope.
+
+Browser pages call Flask routes in app.py. The model represents a repair. The service validates data and owns status rules. The repository contract lets the service use SQLite or a test double. Direct SQL uses fewer modules. The repository experiment shows the benefit of testing service rules separately. Local Flask and SQLite avoid hosting fees. Public hosting would require server-side authorization for the queue and status actions.
+
+- Unit: Use Rider 014 and Brake adjustment. Test blank input, 1/240/241-character descriptions, 40/41-character preferred days, unsupported bike types, allowed transitions and terminal statuses. Run locally with python -m pytest -q.
+- Integration: Create, retrieve, update and restart using temporary SQLite. Invalid requests preserve stored data. Run python -m pytest tests/test_integration.py -v. CI runs backend integration and pattern tests on push and pull request.
+- Browser: Submit a fictional city-bike request, open its receipt, find it in the queue, and progress Pending review → Accepted → Completed. Reject blank input and verify the queue count. Test at 375 pixels and with Tab, Shift+Tab and Enter. Check visible focus and errors. Measure with Lighthouse and target accessibility 90 or higher. Browser results are pending.
+- Code quality: Run Black and Ruff using the README commands before pushing. CI repeats both. Reproduce any failure locally, correct it and rerun the failed check.
+
+**Real peer task:** Open the data and status rules. Explain whether a pending repair can go straight to Completed and whether a preferred day confirms an appointment. Record confusing wording in a GitHub issue. Reply with Act, Investigate, Defer, or Decline and why. Link accepted changes and checks, then ask them to retry before closing. Feedback and retry are pending.
+
+- **Changed:** Confirmed staff-only scope, build order, responsibilities and verification plans.
+- **Checked:** Reviewed the customer brief and existing [backend PR](https://github.com/mmm286masud/group-project-IS218/pull/1) and [CI evidence](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288).
+- **Next:** Collect real peer feedback and a retry, then finish frontend and browser checks.
+
+[Repository and local app setup](https://github.com/mmm286masud/group-project-IS218#running-the-application)
