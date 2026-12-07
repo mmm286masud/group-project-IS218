@@ -124,14 +124,14 @@ python -m ruff check app.py models repositories services tests experiments
 
 | Check | Result |
 |---|---|
-| Integration tests | 11/11 passed |
+| Integration tests | 17/17 passed |
 | Design pattern experiment | 4/4 passed |
-| Backend code coverage | 92% |
+| Total automated tests | 21/21 passed |
+| Backend code coverage | 93% |
 | Black | Passed |
 | Ruff | Passed |
 
-[GitHub Actions](https://github.com/mmm286masud/group-project-IS218/actions)
-
+[Verified GitHub Actions results](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288)
 ## Design pattern experiment
 
 The team compared direct SQL access with the Repository Pattern. Both approaches passed the shared functional checks, while the Repository Pattern demonstrated isolated business logic testing without SQLite.

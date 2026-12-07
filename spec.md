@@ -211,8 +211,8 @@ See the installation and execution instructions in [README.md](README.md).
 
 | Metric | Target | Actual |
 |---|---|---|
-| Backend code coverage | 80%+ | 92% |
-| Implemented automated test pass rate | 100% | 15/15 passed |
+| Backend code coverage | 80%+ | 93% |
+| Implemented automated test pass rate | 100% | 21/21 passed |
 | Black formatting | Pass | Passed |
 | Ruff static analysis | Pass | Passed |
 | Lighthouse accessibility | 90+ | Not measured |
@@ -226,6 +226,8 @@ See the installation and execution instructions in [README.md](README.md).
 - [Design pattern experiment pull request](https://github.com/mmm286masud/group-project-IS218/pull/2)
 - [Successful GitHub Actions workflow](https://github.com/mmm286masud/group-project-IS218/actions/runs/47765748573)
 - [Design pattern experiment results](experiments/RESULTS.md)
+- [Additional backend tests pull request](https://github.com/mmm286masud/group-project-IS218/pull/3)
+- [Latest successful CI](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288)
 
 ### Individual contributions
 

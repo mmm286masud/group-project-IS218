@@ -33,10 +33,9 @@ This is fictional customer practice, not a real client interview.
 - Backend working slice: Implemented and merged into main.
 - Integrated frontend working slice: Pending.
 - Repair creation, retrieval, validation, status transitions, and persistence: Verified through automated integration tests.
-- Integration tests: 11/11 passed.
-- Design pattern experiment: 4/4 passed.
-- Backend code coverage: 92%.
-- Actual check evidence: https://github.com/mmm286masud/group-project-IS218/actions/runs/47765980148
+- Integration tests: 17/17 passed.
+- Backend code coverage: 93%.
+- Actual check evidence: https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288
 - Change request and impact estimate: Pending.
 - Implement or defer decision: Pending.
 - Simulated customer agreement: Pending.
