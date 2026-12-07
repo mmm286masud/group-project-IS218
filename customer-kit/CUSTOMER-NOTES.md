@@ -1,82 +1,39 @@
 # Our simulated customer agreement
 
-This is fictional customer practice, not a real client interview.
+This is fictional customer practice. The simulated customer is Maya Chen of Bench & Bolt.
 
-- Team members: Masud and Khadija.
-- Shared repository: https://github.com/mmm286masud/group-project-IS218
-- Selected scenario: Bench & Bolt.
-- Simulated customer: Maya Chen.
-- Current stage: Backend implemented and verified; frontend development in progress.
-- Authoritative specification: [spec.md](../spec.md)
-- Protected finishing week starts: Pending confirmation.
+- Team: Masud and Khadija.
+- Repository: https://github.com/mmm286masud/group-project-IS218
+- Authoritative specification: [spec.md](../spec.md), including the planning checkpoint.
+- Protected finishing week: Pending confirmation.
 
 ## Discovery and scope
 
-- Customer need: A centralized bicycle repair inquiry queue.
-- Intended user: Shop coordinator.
+- Customer need: One bicycle repair inquiry queue for shop coordinators.
 - Options compared: Staff intake and rider-facing intake.
-- Selected option: A — Staff intake.
-- Proposed reason: Lower implementation complexity and one operating role.
-- Scope and stories: Approved by Masud; Khadija's agreement pending.
-- User stories and acceptance criteria: See [spec.md](../spec.md).
-- Statuses: Pending review, Accepted, Declined, Completed.
-- Allowed transitions: Pending review to Accepted or Declined; Accepted to Completed.
-- Completed and Declined are terminal.
-- Deferred features: Online booking, payments, inventory, and external messaging.
-- Data boundary: Synthetic customer information only.
-- Deployment proposal: Trusted local staff application.
-- Simulated customer scope agreement: Pending.
-- Open questions: Team agreement and protected finishing week.
-- Development and QA responsibilities: See [spec.md](../spec.md).
-## Change request: Not introduced
+- Team agreement: Masud and Khadija chose Option A, staff intake, for its single role and smaller implementation scope. Both agreed to the stories, data rules, and work split in the specification.
+- Statuses: Pending review → Accepted or Declined. Accepted → Completed. Declined and Completed are terminal.
+- Out of scope: Booking, payments, inventory and external messaging.
+- Data and deployment: Synthetic rider information only, for trusted local staff use.
+- Simulated customer scope acceptance: Pending.
 
-- Backend working slice: Implemented and merged into main.
-- Integrated frontend working slice: Pending.
-- Repair creation, retrieval, validation, status transitions, and persistence: Verified through automated integration tests.
-- Integration tests: 17/17 passed.
-- Backend code coverage: 93%.
-- Actual check evidence: https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288
-- Change request and impact estimate: Pending.
-- Implement or defer decision: Pending.
-- Simulated customer agreement: Pending.
-- Protected finishing week: Not yet confirmed.
+## Implementation and check evidence
 
-### Proposed change request evaluation
+- Backend implemented and merged. [Backend PR](https://github.com/mmm286masud/group-project-IS218/pull/1)
+- Repair creation, retrieval, validation, status transitions, and persistence verified through backend integration tests. Published evidence reports 17 integration tests and 93% backend coverage. [CI run](https://github.com/mmm286masud/group-project-IS218/actions/runs/47767792288)
+- Integrated frontend working slice and browser checks: Pending.
 
-**Potential change:** Allow coordinators to mark pending repair inquiries as Needs follow-up.
+## Potential change
 
-**Estimated implementation impact:**
+Masud proposed deferring a Needs follow-up flag. Khadija agrees. The estimate was 3–5 development hours and covers persistent storage, backend validation, frontend controls and tests. This is a team planning decision. Formal simulated customer introduction and agreement are pending.
 
-| Component | Required changes |
-|---|---|
-| Database | Add a persistent boolean field |
-| Backend | Implement flag update operations and validation |
-| Business rules | Allow flag changes only while Pending review |
-| Frontend | Add flag controls and display indicators |
-| Testing | Verify persistence, permissions, status restrictions, and consistency |
-| Estimated effort | 3–5 development hours, not measured |
-
-**Masud's proposed decision:** Defer.
-
-**Reason:** Prioritize the original repair inquiry workflow, frontend integration, testing, and submission requirements. The additional feature would increase implementation complexity and testing requirements.
-
-**Team agreement:** Pending Khadija's confirmation.
-
-**Simulated customer agreement:** Pending.
-
-**Formal change introduction:** Pending confirmation of the first working slice and protected finishing week.
-
-The original project scope remains unchanged.
-
-## Final acceptance: Pending
+## Final acceptance
 
 - Chosen revision and reproducible setup: Pending.
-- Happy path, rejected action, and restart evidence: Pending.
+- Happy path, rejected action, and restart demonstration: Pending.
 - Simulated customer acceptance: Pending.
-- Real peer feedback issue: Pending.
-- Meaningful change and retest: Pending.
-- Individual contributions and reviews: Pending.
+- Real classmate feedback, issue, change decision, and retry: Pending.
 
 ## AI assistance
 
-ChatGPT assisted with project planning, scope comparison, architecture, testing strategy, and documentation.
+ChatGPT helped review the customer brief, suggest stories and verification steps, and document the decisions confirmed by the team.
