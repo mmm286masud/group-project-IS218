@@ -153,6 +153,10 @@ button:hover{filter:brightness(1.12)}
 .payment-panel h3{margin:0;font-size:1.3rem}
 .payment-panel form{border:0;padding:0;max-width:24rem;margin-bottom:.75rem}
 .payment-panel .hint{margin-top:.6rem;font-size:.9rem}
+.card-fields{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.card-fields label{display:block;margin-bottom:.25rem}
+#checkout-form h4{margin:.25rem 0;font-size:1.15rem}
+#fill-test-card{background:#e8f0ea;color:#255747}
 </style>
 </head>
 <body>
@@ -267,8 +271,21 @@ button:hover{filter:brightness(1.12)}
           <input id="repair-price" name="price" type="number" min="0.01" max="100000" step="0.01" required placeholder="45.00">
           <button>Save repair total</button>
         </form>
-        <button id="pay-demo" type="button" hidden>Pay demo invoice</button>
-        <p class="hint">Demo only. No card details or real charges.</p>
+        <form id="checkout-form" hidden aria-labelledby="checkout-title">
+          <h4 id="checkout-title">Card payment</h4>
+          <p class="hint">Demo checkout. Use the test card below. Do not enter a real card.</p>
+          <label for="card-name">Name on card</label>
+          <input id="card-name" type="text" autocomplete="off" required placeholder="Demo Customer">
+          <label for="card-number">Card number</label>
+          <input id="card-number" type="text" inputmode="numeric" autocomplete="off" required placeholder="4242 4242 4242 4242" maxlength="23">
+          <div class="card-fields">
+            <div><label for="card-expiry">Expiration date</label><input id="card-expiry" type="text" inputmode="numeric" autocomplete="off" required placeholder="MM/YY" maxlength="5"></div>
+            <div><label for="card-cvc">Security code</label><input id="card-cvc" type="text" inputmode="numeric" autocomplete="off" required placeholder="123" maxlength="4"></div>
+          </div>
+          <button id="fill-test-card" type="button">Use test card</button>
+          <button id="pay-demo" type="submit">Pay demo invoice</button>
+        </form>
+        <p class="hint">No real charges. Card fields are never sent or saved.</p>
       </section>
     </section>
 </template>
@@ -517,6 +534,12 @@ async function connectReceipt(id) {
   const path = "/" + id;
   const priceForm = document.querySelector("#price-form");
   const payButton = document.querySelector("#pay-demo");
+  const checkout = document.querySelector("#checkout-form");
+  const cardName = document.querySelector("#card-name");
+  const cardNumber = document.querySelector("#card-number");
+  const expiry = document.querySelector("#card-expiry");
+  const cvc = document.querySelector("#card-cvc");
+  const testCard = { name: "Demo Customer", number: "4242424242424242", expiry: "12/30", cvc: "123" };
   const summary = document.querySelector("#payment-summary");
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -527,7 +550,8 @@ async function connectReceipt(id) {
       : repair.status === "Completed" ? "Amount due · " + total
       : "Repair total · " + total + ". Payment opens when the repair is complete.";
     priceForm.hidden = isCustomer || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
-    payButton.hidden = !isCustomer || !total || Boolean(repair.paidAt) || repair.status !== "Completed";
+    checkout.hidden = !isCustomer || !total || Boolean(repair.paidAt) || repair.status !== "Completed";
+    payButton.textContent = total ? "Pay " + total + " (demo)" : "Pay demo invoice";
     priceForm.elements.price.value = repair.priceCents ? (repair.priceCents / 100).toFixed(2) : "";
   }
 
@@ -546,9 +570,35 @@ async function connectReceipt(id) {
     const cents = Math.round(priceForm.elements.price.valueAsNumber * 100);
     savePaymentAction("/price", { cents }, "Repair total saved.");
   });
-  payButton.addEventListener("click", () => {
+  document.querySelector("#fill-test-card").addEventListener("click", () => {
+    feedback();
+    cardName.value = testCard.name;
+    cardNumber.value = testCard.number.match(/.{4}/g).join(" ");
+    expiry.value = testCard.expiry;
+    cvc.value = testCard.cvc;
+    payButton.focus();
+  });
+
+  checkout.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const matchesTestCard = cardName.value.trim() === testCard.name
+      && cardNumber.value.replace(/\s/g, "") === testCard.number
+      && expiry.value.trim() === testCard.expiry
+      && cvc.value.trim() === testCard.cvc;
+    checkout.reset();
+    if (!matchesTestCard) {
+      feedback("Use the supplied test card for this demo checkout.");
+      cardName.focus();
+      return;
+    }
     payButton.disabled = true;
-    savePaymentAction("/payment", {}, "Demo payment saved.").finally(() => { payButton.disabled = false; });
+    savePaymentAction("/payment", {}, "Demo payment saved.").finally(() => {
+      payButton.disabled = false;
+      if (checkout.hidden) {
+        progress.setAttribute("tabindex", "-1");
+        progress.focus();
+      }
+    });
   });
 
   function render(repair) {
@@ -620,6 +670,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
