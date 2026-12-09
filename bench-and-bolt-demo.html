@@ -149,6 +149,19 @@ button:hover{filter:brightness(1.12)}
 .demo-credentials button{padding:.2rem 0;min-height:2rem;background:none;color:#255747;text-decoration:underline;margin:0}
 #login-error{margin:.3rem 0;background:#fee9e5;color:#7c241a;padding:.55rem;border-radius:.35rem;font-size:.9rem}
 @media(max-width:47rem){.login-card{grid-template-columns:1fr}}
+.payment-panel{border-top:1px solid #d0dcee;margin-top:1.3rem;padding-top:1.15rem}
+.payment-panel h3{margin:0;font-size:1.3rem}
+.payment-panel form{border:0;padding:0;max-width:24rem;margin-bottom:.75rem}
+.payment-panel .hint{margin-top:.6rem;font-size:.9rem}
+.card-fields{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.card-fields label{display:block;margin-bottom:.25rem}
+#checkout-form h4{margin:.25rem 0;font-size:1.15rem}
+#fill-test-card{background:#e8f0ea;color:#255747}
+#reset-history{border:1px solid #d7ded5;border-radius:1rem;padding:1.5rem;width:min(30rem,calc(100% - 2rem));color:#152823}
+#reset-history::backdrop{background:#142923aa}
+#reset-history h2{margin-top:0}
+#reset-history form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6rem;border:0;padding:0}
+#reset-history button[value="cancel"]{background:#e8f0ea;color:#255747}
 </style>
 </head>
 <body>
@@ -159,10 +172,19 @@ button:hover{filter:brightness(1.12)}
       <nav aria-label="Repair desk navigation" id="staff-nav" hidden>
         <a href="bench-and-bolt-demo.html">Intake</a>
         <a href="?view=queue">Repair queue</a>
+        <button id="reset-demo" type="button" hidden>Reset demo history</button>
         <button id="sign-out" type="button">Sign out</button>
       </nav>
     </div>
   </header>
+  <dialog id="reset-history" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset demo history?</h2>
+    <p>This clears all demo repair requests, invoices and payment records in this browser.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="reset">Clear demo history</button>
+    </form>
+  </dialog>
   <main id="main" tabindex="-1">
     <div class="page-intro"><h1>Repair desk</h1>
     <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p></div>
@@ -255,6 +277,30 @@ button:hover{filter:brightness(1.12)}
         <select id="status" name="status" required></select>
         <button>Save status</button>
       </form>
+      <section class="payment-panel" aria-labelledby="payment-title">
+        <h3 id="payment-title">Payment</h3>
+        <p id="payment-summary"></p>
+        <form id="price-form" hidden>
+          <label for="repair-price">Repair total (USD)</label>
+          <input id="repair-price" name="price" type="number" min="0.01" max="100000" step="0.01" required placeholder="45.00">
+          <button>Save repair total</button>
+        </form>
+        <form id="checkout-form" hidden aria-labelledby="checkout-title">
+          <h4 id="checkout-title">Card payment</h4>
+          <p class="hint">Demo checkout. Use the test card below. Do not enter a real card.</p>
+          <label for="card-name">Name on card</label>
+          <input id="card-name" type="text" autocomplete="off" required placeholder="Demo Customer">
+          <label for="card-number">Card number</label>
+          <input id="card-number" type="text" inputmode="numeric" autocomplete="off" required placeholder="4242 4242 4242 4242" maxlength="23">
+          <div class="card-fields">
+            <div><label for="card-expiry">Expiration date</label><input id="card-expiry" type="text" inputmode="numeric" autocomplete="off" required placeholder="MM/YY" maxlength="5"></div>
+            <div><label for="card-cvc">Security code</label><input id="card-cvc" type="text" inputmode="numeric" autocomplete="off" required placeholder="123" maxlength="4"></div>
+          </div>
+          <button id="fill-test-card" type="button">Use test card</button>
+          <button id="pay-demo" type="submit">Pay demo invoice</button>
+        </form>
+        <p class="hint">No real charges. Card fields are never sent or saved.</p>
+      </section>
     </section>
 </template>
 <script type="module">
@@ -316,6 +362,20 @@ function renderPage() {
   if (view === "receipt") document.getElementById("receipt-title").textContent = "Repair #" + id;
   const nav = document.getElementById("staff-nav");
   nav.hidden = false;
+  if (!isCustomer) {
+    const resetButton = document.getElementById("reset-demo");
+    const resetDialog = document.getElementById("reset-history");
+    resetButton.hidden = false;
+    resetButton.addEventListener("click", () => {
+      resetDialog.returnValue = "cancel";
+      resetDialog.showModal();
+    });
+    resetDialog.addEventListener("close", () => {
+      if (resetDialog.returnValue !== "reset") return;
+      localStorage.removeItem(storageKey);
+      location.assign("bench-and-bolt-demo.html?view=queue");
+    });
+  }
   if (isCustomer) {
     main.querySelector("h1").textContent = { intake: "Request a repair", queue: "My repairs", receipt: "Repair receipt" }[view];
     nav.querySelector("a:first-child").textContent = "Request repair";
@@ -393,6 +453,28 @@ async function repairApi(path = "", method = "GET", data) {
   if (!repair) throw new Error("Repair inquiry not found in this browser.");
   if (method === "GET") return repair;
 
+  if (path.endsWith("/price")) {
+    if (isCustomer) throw new Error("Only staff can set a repair total.");
+    if (!["Accepted", "Completed"].includes(repair.status) || repair.paidAt) {
+      throw new Error("This repair total cannot be changed.");
+    }
+    if (!Number.isInteger(data.cents) || data.cents < 1 || data.cents > 10000000) {
+      throw new Error("Enter a repair total from $0.01 to $100,000.");
+    }
+    repair.priceCents = data.cents;
+    localStorage.setItem(storageKey, JSON.stringify(repairs));
+    return repair;
+  }
+  if (path.endsWith("/payment")) {
+    if (!isCustomer || !["Accepted", "Completed"].includes(repair.status) || !repair.priceCents) {
+      throw new Error("This repair is not ready for a customer payment.");
+    }
+    if (!repair.paidAt) {
+      repair.paidAt = new Date().toISOString();
+      localStorage.setItem(storageKey, JSON.stringify(repairs));
+    }
+    return repair;
+  }
   if (isCustomer) throw new Error("Only staff can update a repair status.");
   if (!allowedStatuses[repair.status].includes(data.status)) {
     throw new Error("That status change is not allowed.");
@@ -478,6 +560,73 @@ async function connectReceipt(id) {
   const select = form.querySelector("select");
   const button = form.querySelector("button");
   const path = "/" + id;
+  const priceForm = document.querySelector("#price-form");
+  const payButton = document.querySelector("#pay-demo");
+  const checkout = document.querySelector("#checkout-form");
+  const cardName = document.querySelector("#card-name");
+  const cardNumber = document.querySelector("#card-number");
+  const expiry = document.querySelector("#card-expiry");
+  const cvc = document.querySelector("#card-cvc");
+  const testCard = { name: "Demo Customer", number: "4242424242424242", expiry: "12/30", cvc: "123" };
+  const summary = document.querySelector("#payment-summary");
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+  function renderPayment(repair) {
+    const total = repair.priceCents ? money.format(repair.priceCents / 100) : "";
+    summary.textContent = repair.paidAt ? "Demo payment received · " + total
+      : !total ? "Staff has not set a repair total yet."
+      : "Amount due · " + total;
+    priceForm.hidden = isCustomer || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
+    checkout.hidden = !isCustomer || !total || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
+    payButton.textContent = total ? "Pay " + total + " (demo)" : "Pay demo invoice";
+    priceForm.elements.price.value = repair.priceCents ? (repair.priceCents / 100).toFixed(2) : "";
+  }
+
+  async function savePaymentAction(action, data, message) {
+    feedback();
+    try {
+      render(await repairApi(path + action, "PATCH", data));
+      progress.textContent = message;
+    } catch (error) {
+      feedback(error.message);
+    }
+  }
+
+  priceForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const cents = Math.round(priceForm.elements.price.valueAsNumber * 100);
+    savePaymentAction("/price", { cents }, "Repair total saved.");
+  });
+  document.querySelector("#fill-test-card").addEventListener("click", () => {
+    feedback();
+    cardName.value = testCard.name;
+    cardNumber.value = testCard.number.match(/.{4}/g).join(" ");
+    expiry.value = testCard.expiry;
+    cvc.value = testCard.cvc;
+    payButton.focus();
+  });
+
+  checkout.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const matchesTestCard = cardName.value.trim() === testCard.name
+      && cardNumber.value.replace(/\s/g, "") === testCard.number
+      && expiry.value.trim() === testCard.expiry
+      && cvc.value.trim() === testCard.cvc;
+    checkout.reset();
+    if (!matchesTestCard) {
+      feedback("Use the supplied test card for this demo checkout.");
+      cardName.focus();
+      return;
+    }
+    payButton.disabled = true;
+    savePaymentAction("/payment", {}, "Demo payment saved.").finally(() => {
+      payButton.disabled = false;
+      if (checkout.hidden) {
+        progress.setAttribute("tabindex", "-1");
+        progress.focus();
+      }
+    });
+  });
 
   function render(repair) {
     const fields = [
@@ -501,6 +650,7 @@ async function connectReceipt(id) {
     const options = isCustomer ? [] : (allowedStatuses[repair.status] || []);
     select.replaceChildren(new Option("Choose a status", ""), ...options.map((status) => new Option(status)));
     form.hidden = options.length === 0;
+    renderPayment(repair);
     document.querySelector("#receipt").hidden = false;
   }
 
@@ -547,6 +697,9 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
+
+
 
 
 
