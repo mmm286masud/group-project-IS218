@@ -157,6 +157,11 @@ button:hover{filter:brightness(1.12)}
 .card-fields label{display:block;margin-bottom:.25rem}
 #checkout-form h4{margin:.25rem 0;font-size:1.15rem}
 #fill-test-card{background:#e8f0ea;color:#255747}
+#reset-history{border:1px solid #d7ded5;border-radius:1rem;padding:1.5rem;width:min(30rem,calc(100% - 2rem));color:#152823}
+#reset-history::backdrop{background:#142923aa}
+#reset-history h2{margin-top:0}
+#reset-history form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6rem;border:0;padding:0}
+#reset-history button[value="cancel"]{background:#e8f0ea;color:#255747}
 </style>
 </head>
 <body>
@@ -167,10 +172,19 @@ button:hover{filter:brightness(1.12)}
       <nav aria-label="Repair desk navigation" id="staff-nav" hidden>
         <a href="bench-and-bolt-demo.html">Intake</a>
         <a href="?view=queue">Repair queue</a>
+        <button id="reset-demo" type="button" hidden>Reset demo history</button>
         <button id="sign-out" type="button">Sign out</button>
       </nav>
     </div>
   </header>
+  <dialog id="reset-history" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset demo history?</h2>
+    <p>This clears all demo repair requests, invoices and payment records in this browser.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="reset">Clear demo history</button>
+    </form>
+  </dialog>
   <main id="main" tabindex="-1">
     <div class="page-intro"><h1>Repair desk</h1>
     <p class="demo-note"><strong>Browser demo.</strong> Use fictional rider labels. Repairs stay in this browser. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p></div>
@@ -348,6 +362,20 @@ function renderPage() {
   if (view === "receipt") document.getElementById("receipt-title").textContent = "Repair #" + id;
   const nav = document.getElementById("staff-nav");
   nav.hidden = false;
+  if (!isCustomer) {
+    const resetButton = document.getElementById("reset-demo");
+    const resetDialog = document.getElementById("reset-history");
+    resetButton.hidden = false;
+    resetButton.addEventListener("click", () => {
+      resetDialog.returnValue = "cancel";
+      resetDialog.showModal();
+    });
+    resetDialog.addEventListener("close", () => {
+      if (resetDialog.returnValue !== "reset") return;
+      localStorage.removeItem(storageKey);
+      location.assign("bench-and-bolt-demo.html?view=queue");
+    });
+  }
   if (isCustomer) {
     main.querySelector("h1").textContent = { intake: "Request a repair", queue: "My repairs", receipt: "Repair receipt" }[view];
     nav.querySelector("a:first-child").textContent = "Request repair";
@@ -438,7 +466,7 @@ async function repairApi(path = "", method = "GET", data) {
     return repair;
   }
   if (path.endsWith("/payment")) {
-    if (!isCustomer || repair.status !== "Completed" || !repair.priceCents) {
+    if (!isCustomer || !["Accepted", "Completed"].includes(repair.status) || !repair.priceCents) {
       throw new Error("This repair is not ready for a customer payment.");
     }
     if (!repair.paidAt) {
@@ -547,10 +575,9 @@ async function connectReceipt(id) {
     const total = repair.priceCents ? money.format(repair.priceCents / 100) : "";
     summary.textContent = repair.paidAt ? "Demo payment received · " + total
       : !total ? "Staff has not set a repair total yet."
-      : repair.status === "Completed" ? "Amount due · " + total
-      : "Repair total · " + total + ". Payment opens when the repair is complete.";
+      : "Amount due · " + total;
     priceForm.hidden = isCustomer || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
-    checkout.hidden = !isCustomer || !total || Boolean(repair.paidAt) || repair.status !== "Completed";
+    checkout.hidden = !isCustomer || !total || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
     payButton.textContent = total ? "Pay " + total + " (demo)" : "Pay demo invoice";
     priceForm.elements.price.value = repair.priceCents ? (repair.priceCents / 100).toFixed(2) : "";
   }
@@ -670,6 +697,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
