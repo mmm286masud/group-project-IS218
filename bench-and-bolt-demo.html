@@ -149,6 +149,10 @@ button:hover{filter:brightness(1.12)}
 .demo-credentials button{padding:.2rem 0;min-height:2rem;background:none;color:#255747;text-decoration:underline;margin:0}
 #login-error{margin:.3rem 0;background:#fee9e5;color:#7c241a;padding:.55rem;border-radius:.35rem;font-size:.9rem}
 @media(max-width:47rem){.login-card{grid-template-columns:1fr}}
+.payment-panel{border-top:1px solid #d0dcee;margin-top:1.3rem;padding-top:1.15rem}
+.payment-panel h3{margin:0;font-size:1.3rem}
+.payment-panel form{border:0;padding:0;max-width:24rem;margin-bottom:.75rem}
+.payment-panel .hint{margin-top:.6rem;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -255,6 +259,17 @@ button:hover{filter:brightness(1.12)}
         <select id="status" name="status" required></select>
         <button>Save status</button>
       </form>
+      <section class="payment-panel" aria-labelledby="payment-title">
+        <h3 id="payment-title">Payment</h3>
+        <p id="payment-summary"></p>
+        <form id="price-form" hidden>
+          <label for="repair-price">Repair total (USD)</label>
+          <input id="repair-price" name="price" type="number" min="0.01" max="100000" step="0.01" required placeholder="45.00">
+          <button>Save repair total</button>
+        </form>
+        <button id="pay-demo" type="button" hidden>Pay demo invoice</button>
+        <p class="hint">Demo only. No card details or real charges.</p>
+      </section>
     </section>
 </template>
 <script type="module">
@@ -393,6 +408,28 @@ async function repairApi(path = "", method = "GET", data) {
   if (!repair) throw new Error("Repair inquiry not found in this browser.");
   if (method === "GET") return repair;
 
+  if (path.endsWith("/price")) {
+    if (isCustomer) throw new Error("Only staff can set a repair total.");
+    if (!["Accepted", "Completed"].includes(repair.status) || repair.paidAt) {
+      throw new Error("This repair total cannot be changed.");
+    }
+    if (!Number.isInteger(data.cents) || data.cents < 1 || data.cents > 10000000) {
+      throw new Error("Enter a repair total from $0.01 to $100,000.");
+    }
+    repair.priceCents = data.cents;
+    localStorage.setItem(storageKey, JSON.stringify(repairs));
+    return repair;
+  }
+  if (path.endsWith("/payment")) {
+    if (!isCustomer || repair.status !== "Completed" || !repair.priceCents) {
+      throw new Error("This repair is not ready for a customer payment.");
+    }
+    if (!repair.paidAt) {
+      repair.paidAt = new Date().toISOString();
+      localStorage.setItem(storageKey, JSON.stringify(repairs));
+    }
+    return repair;
+  }
   if (isCustomer) throw new Error("Only staff can update a repair status.");
   if (!allowedStatuses[repair.status].includes(data.status)) {
     throw new Error("That status change is not allowed.");
@@ -478,6 +515,41 @@ async function connectReceipt(id) {
   const select = form.querySelector("select");
   const button = form.querySelector("button");
   const path = "/" + id;
+  const priceForm = document.querySelector("#price-form");
+  const payButton = document.querySelector("#pay-demo");
+  const summary = document.querySelector("#payment-summary");
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+  function renderPayment(repair) {
+    const total = repair.priceCents ? money.format(repair.priceCents / 100) : "";
+    summary.textContent = repair.paidAt ? "Demo payment received · " + total
+      : !total ? "Staff has not set a repair total yet."
+      : repair.status === "Completed" ? "Amount due · " + total
+      : "Repair total · " + total + ". Payment opens when the repair is complete.";
+    priceForm.hidden = isCustomer || Boolean(repair.paidAt) || !["Accepted", "Completed"].includes(repair.status);
+    payButton.hidden = !isCustomer || !total || Boolean(repair.paidAt) || repair.status !== "Completed";
+    priceForm.elements.price.value = repair.priceCents ? (repair.priceCents / 100).toFixed(2) : "";
+  }
+
+  async function savePaymentAction(action, data, message) {
+    feedback();
+    try {
+      render(await repairApi(path + action, "PATCH", data));
+      progress.textContent = message;
+    } catch (error) {
+      feedback(error.message);
+    }
+  }
+
+  priceForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const cents = Math.round(priceForm.elements.price.valueAsNumber * 100);
+    savePaymentAction("/price", { cents }, "Repair total saved.");
+  });
+  payButton.addEventListener("click", () => {
+    payButton.disabled = true;
+    savePaymentAction("/payment", {}, "Demo payment saved.").finally(() => { payButton.disabled = false; });
+  });
 
   function render(repair) {
     const fields = [
@@ -501,6 +573,7 @@ async function connectReceipt(id) {
     const options = isCustomer ? [] : (allowedStatuses[repair.status] || []);
     select.replaceChildren(new Option("Choose a status", ""), ...options.map((status) => new Option(status)));
     form.hidden = options.length === 0;
+    renderPayment(repair);
     document.querySelector("#receipt").hidden = false;
   }
 
@@ -547,6 +620,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
