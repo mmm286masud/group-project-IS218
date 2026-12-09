@@ -135,6 +135,20 @@ button:hover{filter:brightness(1.12)}
   .panel,.login-content,.page-intro{animation:appear .25s ease-out both}
   @keyframes appear{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
+
+.login-card{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);max-width:74rem}
+.login-content{padding:clamp(1.5rem,5vw,3.75rem)}
+.login-card form{gap:.48rem}
+.login-card form label{margin-top:.35rem}
+.login-card form button[type="submit"]{text-align:center;margin-top:.65rem;min-height:3.15rem}
+.password-field{position:relative}
+.password-field input{padding-right:4.5rem}
+.login-card .password-field button{position:absolute;right:.3rem;top:.28rem;min-height:2.2rem;padding:.25rem .6rem;background:#e8f0ea;color:#255747}
+.demo-credentials{padding:1rem;background:#eef4ec;border:1px solid #d7ded5;border-radius:.55rem}
+.demo-credentials p{margin:.35rem 0;font-size:.9rem;overflow-wrap:anywhere}
+.demo-credentials button{padding:.2rem 0;min-height:2rem;background:none;color:#255747;text-decoration:underline;margin:0}
+#login-error{margin:.3rem 0;background:#fee9e5;color:#7c241a;padding:.55rem;border-radius:.35rem;font-size:.9rem}
+@media(max-width:47rem){.login-card{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -164,10 +178,24 @@ button:hover{filter:brightness(1.12)}
     <h1 id="login-title">Bench &amp; Bolt Repair</h1>
     <p>Sign in to request a repair or manage the shop queue.</p>
     <form id="demo-sign-in">
-      <button name="role" value="customer">Sign in as demo customer<span>Submit a repair request and track its progress</span></button>
-      <button name="role" value="staff">Sign in as demo staff<span>Review requests and update repair statuses</span></button>
+      <label for="account-role">Account type</label>
+      <select id="account-role" name="role"><option value="customer">Customer</option><option value="staff">Staff</option></select>
+      <label for="account-email">Email address</label>
+      <input id="account-email" name="email" type="email" required autocomplete="off" spellcheck="false" placeholder="customer@benchbolt.example">
+      <label for="account-password">Password</label>
+      <div class="password-field">
+        <input id="account-password" name="password" type="password" required autocomplete="off">
+        <button type="button" id="toggle-password" aria-controls="account-password">Show</button>
+      </div>
+      <p id="login-error" role="alert" hidden></p>
+      <button type="submit">Sign in</button>
     </form>
-    <p class="login-foot">Demo accounts use sample data and require no password. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p>
+    <aside class="demo-credentials" aria-label="Demo credentials">
+      <strong>Try a demo account</strong>
+      <p>Email <code id="demo-email">customer@benchbolt.example</code><br>Password <code>BenchDemo24!</code></p>
+      <button type="button" id="fill-demo">Use demo credentials</button>
+    </aside>
+    <p class="login-foot">This demo runs in your browser. Use the sample credentials above. <a href="https://khadija3005.github.io/is218-career-research/#bench-and-bolt">Back to portfolio</a></p>
     </div>
   </section>
 </template>
@@ -239,9 +267,37 @@ function renderPage() {
   main.append(document.getElementById(page + "-template").content.cloneNode(true));
 
   if (!signedIn) {
-    document.getElementById("demo-sign-in").addEventListener("submit", (event) => {
+    const form = document.getElementById("demo-sign-in");
+    const { role: accountType, email, password } = form.elements;
+    const error = document.getElementById("login-error");
+    const demoEmail = () => accountType.value + "@benchbolt.example";
+    const demoPassword = "BenchDemo24!";
+    accountType.addEventListener("change", () => {
+      email.placeholder = demoEmail();
+      document.getElementById("demo-email").textContent = demoEmail();
+      email.value = "";
+      password.value = "";
+      error.hidden = true;
+    });
+    document.getElementById("fill-demo").addEventListener("click", () => {
+      email.value = demoEmail();
+      password.value = demoPassword;
+      error.hidden = true;
+      form.querySelector('[type="submit"]').focus();
+    });
+    document.getElementById("toggle-password").addEventListener("click", (event) => {
+      const show = password.type === "password";
+      password.type = show ? "text" : "password";
+      event.currentTarget.textContent = show ? "Hide" : "Show";
+    });
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
-      sessionStorage.setItem(sessionKey, event.submitter?.value === "staff" ? "staff" : "customer");
+      if (email.value.trim().toLowerCase() !== demoEmail() || password.value !== demoPassword) {
+        error.textContent = "That email or password does not match this demo account.";
+        error.hidden = false;
+        return;
+      }
+      sessionStorage.setItem(sessionKey, accountType.value);
       location.reload();
     });
     return;
@@ -471,6 +527,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
