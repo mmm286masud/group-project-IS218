@@ -210,7 +210,15 @@ button:hover{filter:brightness(1.12)}
       <label for="bicycle_type">Bicycle type</label>
       <select id="bicycle_type" name="bicycle_type" required>
         <option value="">Choose a type</option>
-        <option value="city">City</option><option value="road">Road</option><option value="other">Other</option>
+        <option value="city">City / commuter bike</option>
+        <option value="road">Road bike</option>
+        <option value="mountain">Mountain bike</option>
+        <option value="hybrid">Hybrid bike</option>
+        <option value="gravel">Gravel bike</option>
+        <option value="electric">Electric bike (e-bike)</option>
+        <option value="bmx">BMX bike</option>
+        <option value="folding">Folding bike</option>
+        <option value="other">Other bicycle</option>
       </select>
       <label for="repair_description">Repair description</label>
       <p class="hint" id="description-hint">Up to 240 characters.</p>
@@ -333,9 +341,21 @@ export const allowedStatuses = {
   Completed: [],
 };
 
+const bicycleTypes = {
+  "city": "City / commuter bike",
+  "road": "Road bike",
+  "mountain": "Mountain bike",
+  "hybrid": "Hybrid bike",
+  "gravel": "Gravel bike",
+  "electric": "Electric bike (e-bike)",
+  "bmx": "BMX bike",
+  "folding": "Folding bike",
+  "other": "Other bicycle"
+};
+
 export function validateRepair(repair) {
   if (!repair.rider_label.trim()) return ["rider_label", "Enter a fictional rider label."];
-  if (!["city", "road", "other"].includes(repair.bicycle_type)) {
+  if (!Object.hasOwn(bicycleTypes, repair.bicycle_type)) {
     return ["bicycle_type", "Choose a bicycle type."];
   }
   if (!repair.repair_description.trim() || [...repair.repair_description].length > 240) {
@@ -431,7 +451,7 @@ async function loadQueue() {
     link.href = "?repair=" + repair.id;
     link.textContent = `#${repair.id} · ${repair.rider_label}`;
     const summary = document.createElement("p");
-    summary.textContent = `${repair.bicycle_type} bike · ${repair.repair_description}`;
+    summary.textContent = `${bicycleTypes[repair.bicycle_type] ?? repair.bicycle_type} · ${repair.repair_description}`;
     const info = document.createElement("div");
     info.append(link, summary);
     const status = document.createElement("span");
@@ -462,7 +482,7 @@ async function connectReceipt(id) {
   function render(repair) {
     const fields = [
       ["Rider label", repair.rider_label],
-      ["Bicycle type", repair.bicycle_type],
+      ["Bicycle type", bicycleTypes[repair.bicycle_type] ?? repair.bicycle_type],
       ["Description", repair.repair_description],
       ["Preferred day (request only)", repair.preferred_day || "None provided"],
       ["Current status", repair.status],
@@ -527,6 +547,7 @@ if (signedIn) {
 </script>
 </body>
 </html>
+
 
 
 
