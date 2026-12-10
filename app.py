@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from repositories.sqlite_repository import SQLiteRepository
 from services.repair_service import (
@@ -18,6 +18,20 @@ def create_app(db_path=None):
 
     repository = SQLiteRepository(db_path)
     service = RepairService(repository)
+
+    @app.get("/")
+    def repair_intake_page():
+        return render_template("repairs.html", page="intake", title="Repair intake")
+
+    @app.get("/queue")
+    def repair_queue_page():
+        return render_template("repairs.html", page="queue", title="Repair queue")
+
+    @app.get("/repairs/<int:repair_id>")
+    def repair_receipt_page(repair_id):
+        return render_template(
+            "repairs.html", page="receipt", title="Repair receipt", repair_id=repair_id
+        )
 
     @app.get("/health")
     def health():

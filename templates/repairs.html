@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} | Bench &amp; Bolt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='repairs.css') }}">
+  <script type="module" src="{{ url_for('static', filename='repairs.mjs') }}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="bar">
+      <a class="brand" href="{{ url_for('repair_intake_page') }}">Bench &amp; Bolt</a>
+      <nav aria-label="Main">
+        <a href="{{ url_for('repair_intake_page') }}">Intake</a>
+        <a href="{{ url_for('repair_queue_page') }}">Repair queue</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" data-page="{{ page }}"{% if repair_id is defined %} data-repair-id="{{ repair_id }}"{% endif %}>
+    <h1>{{ "Repair desk" if page == "intake" else title }}</h1>
+    <p id="feedback" role="alert" hidden></p>
+    {% if page == 'intake' %}
+    <div class="desk">
+    <section class="panel" aria-labelledby="intake-title">
+    <h2 id="intake-title">Repair intake</h2>
+    <p>Log an inquiry for the shop queue. Use fictional rider information only.</p>
+    <form id="intake">
+      <label for="rider_label">Fictional rider label</label>
+      <input id="rider_label" name="rider_label" placeholder="Rider 014" required>
+      <label for="bicycle_type">Bicycle type</label>
+      <select id="bicycle_type" name="bicycle_type" required>
+        <option value="">Choose a type</option>
+        <option value="city">City</option><option value="road">Road</option><option value="other">Other</option>
+      </select>
+      <label for="repair_description">Repair description</label>
+      <p class="hint" id="description-hint">Up to 240 characters.</p>
+      <textarea id="repair_description" name="repair_description" rows="4" required aria-describedby="description-hint"></textarea>
+      <label for="preferred_day">Preferred day (optional)</label>
+      <p class="hint" id="day-hint">Up to 40 characters. The shop can confirm timing separately.</p>
+      <input id="preferred_day" name="preferred_day" aria-describedby="day-hint">
+      <button disabled>Save repair inquiry</button>
+    </form>
+    </section>
+    <section class="panel" aria-labelledby="queue-title">
+      <h2 id="queue-title">Repair queue</h2>
+      <p id="progress" role="status">Loading repairs…</p>
+      <ul id="queue" class="queue" aria-label="Repair queue"></ul>
+    </section>
+    </div>
+    {% elif page == 'queue' %}
+    <p>Open a repair to view its details or update its status.</p>
+    <p id="progress" role="status">Loading repairs…</p>
+    <ul id="queue" class="queue"></ul>
+    {% else %}
+    <p><a href="{{ url_for('repair_queue_page') }}">Back to repair queue</a></p>
+    <p id="progress" role="status">Loading repair…</p>
+    <section id="receipt" aria-labelledby="receipt-title" hidden>
+      <h2 id="receipt-title">Repair #{{ repair_id }}</h2>
+      <dl id="details"></dl>
+      <p id="next"></p>
+      <form id="status-form" hidden>
+        <label for="status">Change status</label>
+        <select id="status" name="status" required></select>
+        <button>Save status</button>
+      </form>
+    </section>
+    {% endif %}
+    <noscript><p>Enable JavaScript to load and save repair inquiries.</p></noscript>
+  </main>
+</body>
+</html>
