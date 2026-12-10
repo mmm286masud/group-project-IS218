@@ -37,3 +37,12 @@ Masud proposed deferring a Needs follow-up flag. Khadija agrees. The estimate wa
 ## AI assistance
 
 ChatGPT helped review the customer brief, suggest stories and verification steps, and document the decisions confirmed by the team.
+## Final acceptance walkthrough
+
+The integrated Bench & Bolt application supports repair intake, input validation, repair status management, and persistent SQLite storage.
+
+Local verification completed with 24 passing Python tests and 94% code coverage. The frontend and backend have been merged into main through PR #4.
+
+The Needs follow-up feature was deferred to preserve the agreed project scope.
+
+The implemented functionality satisfies the documented core requirements. Formal simulated customer acceptance has not yet been recorded.
